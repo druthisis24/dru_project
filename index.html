@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mood Recommender 🎧</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <h1>🎧 Mood-Based Music & Activity Recommender</h1>
+
+  <!-- Mood Image -->
+  <img id="moodImage" src="https://cdn-icons-png.flaticon.com/512/742/742751.png" width="120">
+
+  <br>
+
+  <!-- Mood Selection -->
+  <select id="mood" onchange="changeMoodImage()">
+    <option value="happy">Happy 😊</option>
+    <option value="sad">Sad 😢</option>
+    <option value="stressed">Stressed 😫</option>
+  </select>
+
+  <br>
+
+  <!-- Button -->
+  <button onclick="getRecommendation()">Get Recommendations</button>
+
+  <!-- Result Section -->
+  <div id="result"></div>
+
+  <script>
+    function changeMoodImage() {
+      const mood = document.getElementById("mood").value;
+      const img = document.getElementById("moodImage");
+
+      if (mood === "happy") {
+        img.src = "https://cdn-icons-png.flaticon.com/512/742/742751.png";
+      } else if (mood === "sad") {
+        img.src = "https://cdn-icons-png.flaticon.com/512/742/742752.png";
+      } else {
+        img.src = "https://cdn-icons-png.flaticon.com/512/742/742774.png";
+      }
+    }
+
+    async function getRecommendation() {
+      const mood = document.getElementById("mood").value;
+
+      const res = await fetch(`/recommend/${mood}`);
+      const data = await res.json();
+
+      let html = `<h2>🌟 Activities</h2><ul>`;
+      data.activities.forEach(a => {
+        html += `<li>${a}</li>`;
+      });
+      html += `</ul>`;
+
+      html += `<h2>🎵 Music</h2>`;
+      data.songs.forEach(song => {
+        const videoId = song.url.split("v=")[1];
+
+        html += `
+          <div style="margin-bottom: 20px;">
+            <p><strong>${song.name}</strong></p>
+            <iframe width="300" height="200"
+              src="https://www.youtube.com/embed/${videoId}?autoplay=1"
+              allow="autoplay; encrypted-media"
+              allowfullscreen>
+            </iframe>
+          </div>
+        `;
+      });
+
+      document.getElementById("result").innerHTML = html;
+    }
+  </script>
+
+</body>
+</html>
